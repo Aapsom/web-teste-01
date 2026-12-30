@@ -113,14 +113,14 @@ const certo = r => { if (!r.ok) throw new Error('faltou ' + r.url); return r; };
 window.fetch = async (u, o) => {
 	const s = String(u && u.url || u);
 	if (s.endsWith('index.wasm')) {
-		const r = certo(await normal('motor.bin?v=e1f15f45'));
+		const r = certo(await normal('motor.bin?v=7becd5ce'));
 		return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } });
 	}
 	if (s.endsWith('index.pck')) {
 		let i = 0, l = null;
 		return new Response(new ReadableStream({ async pull(c) {
 			for (;;) {
-				if (!l) { if (i >= PARTES) { c.close(); return; } l = certo(await normal('dados' + (++i) + '.bin?v=e1f15f45')).body.getReader(); }
+				if (!l) { if (i >= PARTES) { c.close(); return; } l = certo(await normal('dados' + (++i) + '.bin?v=7becd5ce')).body.getReader(); }
 				const q = await l.read();
 				if (q.done) { l = null; continue; }
 				c.enqueue(q.value); return;
@@ -131,9 +131,9 @@ window.fetch = async (u, o) => {
 };
 }
 </script>
-<script src="index.js?v=e1f15f45"></script>
+<script src="index.js?v=7becd5ce"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":60424312,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38199772,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 (function () {
