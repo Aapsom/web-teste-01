@@ -62,11 +62,14 @@ html, body { margin: 0; height: 100%; background: #0c0a0b; color: #efe8da; overf
 	const caiu = le('vivo') === '1', antes = le('rastro'), erroAntes = le('erro');
 	let rastro = '', falha = '';
 	poe('vivo', ''); poe('erro', '');
-	function anota(e) { falha = String(e && e.message || e).slice(0, 300); poe('erro', falha); }
+	const linhas = [];      // as ultimas do console: o motivo costuma vir na linha de cima
+	function anota(e) { linhas.push(String(e && e.message || e).trim().slice(0, 220)); if (linhas.length > 6) linhas.shift(); falha = linhas.join('\n'); poe('erro', falha); }
 	addEventListener('error', e => anota(e.message || 'erro ao carregar arquivo'), true);
 	addEventListener('unhandledrejection', e => anota(e.reason));
 	const ce = console.error.bind(console);
 	console.error = (...a) => { anota(a.join(' ')); ce(...a); };
+	const cw = console.warn.bind(console);
+	console.warn = (...a) => { anota(a.join(' ')); cw(...a); };
 	G('canvas').addEventListener('webglcontextlost', () => anota('o aparelho derrubou o desenho 3D'));
 	// so conta como queda quando a pagina some sem avisar, com o jogo na frente
 	let jogando = false;
@@ -86,7 +89,7 @@ html, body { margin: 0; height: 100%; background: #0c0a0b; color: #efe8da; overf
 		caixa.classList.add('on'); G('rq').focus({ preventScroll: true });
 	}
 	const junta = (r, f) => aparelho() + '\n' + (r || 'Ainda carregando') + (f ? '\nErro: ' + f : '');
-	window.relatar = r => abre('Deu ruim?', junta(r || rastro, falha));
+	window.relatar = r => abre('Deu ruim?', 'Veio de: botão\n' + junta(r || rastro, falha));
 	const tudo = () => 'Deu ruim no Saruê\nO que aconteceu: ' + (G('rq').value.trim() || '(sem descrição)') + '\n\n' + G('rd').textContent;
 	caixa.querySelector('form').addEventListener('submit', e => { e.preventDefault(); window.open('https://wa.me/?text=' + encodeURIComponent(tudo()), '_blank', 'noopener'); G('ra').textContent = 'Escolha para quem mandar no WhatsApp.'; });
 	G('rc').onclick = async () => {
@@ -97,7 +100,7 @@ html, body { margin: 0; height: 100%; background: #0c0a0b; color: #efe8da; overf
 	G('rf').onclick = some;
 	G('avisar').onclick = () => window.relatar('');
 	for (const n of ['keydown', 'keyup', 'keypress', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'wheel']) caixa.addEventListener(n, e => { e.stopPropagation(); if (n === 'keydown' && e.key === 'Escape') some(); });
-	if (caiu) addEventListener('DOMContentLoaded', () => abre('Fechou do nada?', junta(antes, erroAntes)));
+	if (caiu) addEventListener('DOMContentLoaded', () => abre('Fechou do nada?', 'Veio de: fechou sozinho\n' + junta(antes, erroAntes)));
 }());
 </script>
 <script>
@@ -110,14 +113,14 @@ const certo = r => { if (!r.ok) throw new Error('faltou ' + r.url); return r; };
 window.fetch = async (u, o) => {
 	const s = String(u && u.url || u);
 	if (s.endsWith('index.wasm')) {
-		const r = certo(await normal('motor.bin?v=a242e8ec'));
+		const r = certo(await normal('motor.bin?v=e1f15f45'));
 		return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } });
 	}
 	if (s.endsWith('index.pck')) {
 		let i = 0, l = null;
 		return new Response(new ReadableStream({ async pull(c) {
 			for (;;) {
-				if (!l) { if (i >= PARTES) { c.close(); return; } l = certo(await normal('dados' + (++i) + '.bin?v=a242e8ec')).body.getReader(); }
+				if (!l) { if (i >= PARTES) { c.close(); return; } l = certo(await normal('dados' + (++i) + '.bin?v=e1f15f45')).body.getReader(); }
 				const q = await l.read();
 				if (q.done) { l = null; continue; }
 				c.enqueue(q.value); return;
@@ -128,9 +131,9 @@ window.fetch = async (u, o) => {
 };
 }
 </script>
-<script src="index.js?v=a242e8ec"></script>
+<script src="index.js?v=e1f15f45"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":60418880,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":60424312,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 (function () {
